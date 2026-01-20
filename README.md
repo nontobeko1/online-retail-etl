@@ -1,37 +1,130 @@
-# Online Retail ETL Pipeline (Python → SQL Server)
+Online Retail ETL Pipeline
+Python → SQL Server | Data Engineering Portfolio Project
 
-## 📌 Project Overview
-This project implements a complete **end-to-end ETL pipeline** using Python and Microsoft SQL Server.
-It extracts raw transactional retail data, transforms it into clean analytics-ready data, and loads it
-into a **star-schema data warehouse**.
+*Project Overview*
+This project implements a production-style end-to-end ETL pipeline that extracts raw retail transaction data, applies data quality and business transformations, and loads the results into a SQL Server star-schema data warehouse suitable for analytics and reporting.
 
-## 🧱 Architecture
-CSV → Python (Pandas) → Staging Tables → Dimensions → Fact Table
+The pipeline is fully automated and can be re-run safely without duplicating dimension data.
 
-## ⚙️ Technologies Used
-- Python 3
-- Pandas
-- SQLAlchemy
-- pyodbc
-- Microsoft SQL Server
-- SSMS
-- Git & GitHub
+*Architecture Overview*
+Source → Transform → Warehouse
 
-## 📊 Data Processing Logic
-- Removed cancelled invoices
-- Removed null customers
-- Filtered invalid quantities and prices
-- Generated `TotalSales`
-- Normalized date formats
-- Enforced primary and foreign keys
+arduino
+Copy code
+CSV File
+   ↓
+Python (Pandas)
+   ↓
+staging_sales
+   ↓
+dim_customer | dim_product | dim_date
+   ↓
+fact_sales
+📎 Architecture diagram available in /docs/architecture.png
 
-## 🗄️ Warehouse Schema
-- `staging_sales`
-- `dim_customer`
-- `dim_product`
-- `dim_date`
-- `fact_sales`
+*Technologies Used*
+Python 3
 
-## ▶️ How to Run
-```bash
+Pandas
+
+SQLAlchemy
+
+pyodbc
+
+Microsoft SQL Server
+
+SQL Server Management Studio (SSMS)
+
+Git & GitHub
+
+*Transformation & Data Quality Rules*
+The ETL process enforces realistic business constraints:
+
+Excluded cancelled invoices (InvoiceNo starting with C)
+
+Removed records with null CustomerID
+
+Filtered invalid quantities and prices (Quantity > 0, UnitPrice > 0)
+
+Converted dates to proper datetime format
+
+Generated derived metric: TotalSales
+
+Normalised column naming conventions
+
+Enforced primary keys and foreign keys
+
+*Data Warehouse Schema (Star Schema)*
+Staging
+staging_sales — raw cleaned transactional data
+
+Dimensions
+dim_customer (customer_id, country)
+
+dim_product (stock_code, description, unit_price)
+
+dim_date (date_key, year, month, day)
+
+Fact
+fact_sales
+
+date_key
+
+customer_id
+
+stock_code
+
+quantity
+
+unit_price
+
+total_sales
+
+Schema diagram available in /docs/star_schema.png
+
+How to Run the Pipeline
+*1. Prerequisites*
+Microsoft SQL Server running locally
+
+SQL Server ODBC Driver 17 installed
+
+Python virtual environment activated
+
+*2. Execute ETL*
+
 python etl/run_etl.py
+This script will:
+
+Extract & clean raw data
+
+Load staging tables
+
+Upsert dimension tables
+
+Reload fact table safely
+
+Log row counts and execution progress
+
+*Example Analytics Use Cases*
+The warehouse supports queries such as:
+
+Monthly revenue trends
+
+Top products by total sales
+
+Customer purchase behaviour
+
+Sales by country
+
+Time-based performance analysis
+
+Example queries included in /docs/sample_queries.sql.
+
+*Logging & Reliability*
+Step-level logging for each ETL stage
+
+Batch inserts for performance
+
+Idempotent design (safe re-runs)
+
+Clear error messages for debugging
